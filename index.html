@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CODING ADVENTURE 3D</title>
+<style>
+:root{--ink:#14213d;--card:#fffdf5;--bg:#8fd3ff;--pri:#3a86ff;--ok:#2ecc71;--bad:#e74c3c;--acc:#ff9f1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#f1f5ff;--card:#1d2540;--bg:#0b1020}}
+:root[data-theme="dark"]{--ink:#f1f5ff;--card:#1d2540;--bg:#0b1020}
+html,body{height:100%;margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{position:relative;width:100%;height:100%;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pill{background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;box-shadow:0 2px 8px #0003;width:fit-content}
+#hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#hud .l{display:flex;flex-direction:column;gap:6px}#hud .r{display:flex;gap:6px;pointer-events:auto}
+.hide{display:none!important}
+.ib{width:40px;height:40px;border-radius:12px;border:0;background:var(--card);color:var(--ink);font-size:18px;box-shadow:0 2px 8px #0003;cursor:pointer}
+#toast{position:absolute;top:30%;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .3s;pointer-events:none;background:#000b;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;text-align:center;max-width:80%}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,20,50,.55);padding:12px}
+.ov.on{display:flex}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:20px;max-width:460px;width:100%;max-height:100%;overflow:auto;text-align:center;box-shadow:0 10px 40px #0006}
+.card h1{margin:0 0 6px;font-size:28px;line-height:1.15}.card h2{margin:0 0 8px;font-size:22px}.card p,.card li{font-size:15px;line-height:1.45}
+.card ul{text-align:left;padding-left:20px;margin:8px 0}
+.btn{display:block;width:100%;margin:8px 0 0;padding:13px;border:0;border-radius:14px;background:var(--pri);color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+.btn.o{background:var(--acc)}.btn.g{background:#6b7694}.btn:active,.opt:active{transform:scale(.98)}
+.opt{display:block;width:100%;margin:8px 0 0;padding:12px;border:2px solid var(--pri);border-radius:14px;background:transparent;color:var(--ink);font-size:16px;text-align:left;cursor:pointer}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff;opacity:.8}
+#qf{margin-top:10px;font-size:15px;line-height:1.4;text-align:left;border-radius:12px;padding:0}
+#qf.ok,#qf.bad{padding:10px}#qf.ok{background:#2ecc7133}#qf.bad{background:#e74c3c33}
+#qn{font-weight:700;color:var(--acc);margin-bottom:4px}
+#joy{position:absolute;left:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;background:#fff5;border:3px solid #fff9;display:none;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#fffd;box-shadow:0 2px 8px #0005}
+#jbtn{position:absolute;right:22px;bottom:calc(30px + env(safe-area-inset-bottom,0px));width:88px;height:88px;border-radius:50%;border:3px solid #fff9;background:#ff9f1ccc;color:#fff;font-weight:800;font-size:15px;display:none;touch-action:none}
+body.touch #joy,body.touch #jbtn{display:block}body.touch.menu #joy,body.touch.menu #jbtn{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="c"></canvas>
+<div id="hud" class="hide">
+ <div class="l"><div class="pill">⭐ Skor: <span id="sc">0</span></div><div class="pill">🪙 Koin: <span id="cn">0</span>/5</div><div class="pill" id="zn"></div><div class="pill" id="ht"></div></div>
+ <div class="r"><button class="ib" id="bP" aria-label="Pause" title="Pause">⏸</button><button class="ib" id="bR" aria-label="Restart" title="Restart">↻</button><button class="ib" id="bM" aria-label="Suara" title="Suara">🔊</button><button class="ib" id="bX" aria-label="Exit" title="Exit">✕</button></div>
+</div>
+<div id="toast"></div>
+<div id="joy"><div id="knob"></div></div><button id="jbtn">LOMPAT</button>
+
+<div class="ov on" id="menu"><div class="card"><h1>💻 CODING ADVENTURE 3D</h1><p>Jelajahi dunia 3D, kumpulkan 5 koin, dan jawab soal dasar-dasar coding untuk sampai ke sekolah!</p>
+<button class="btn" id="bS">▶ Start</button><button class="btn o" id="bH">📖 Petunjuk</button><button class="btn g" id="bE">🚪 Exit</button></div></div>
+
+<div class="ov" id="pause"><div class="card"><h2>⏸ Game Dijeda</h2><button class="btn" id="pR">▶ Lanjutkan</button><button class="btn o" id="pRe">↻ Restart</button><button class="btn g" id="pH">📖 Petunjuk</button><button class="btn g" id="pE">🚪 Exit</button></div></div>
+
+<div class="ov" id="quiz"><div class="card"><div id="qn"></div><h2 id="qt"></h2><div id="qo"></div><div id="qf"></div><button class="btn hide" id="qx">Lanjut ▶</button></div></div>
+
+<div class="ov" id="win"><div class="card"><h1>🏆 SELAMAT! KAMU BERHASIL MENYELESAIKAN CODING ADVENTURE!</h1><p style="font-size:20px;font-weight:700">Nilai akhir: <span id="ws">100</span> / 100</p><p>Kamu sudah paham algoritma, variabel, perulangan, IF, dan komentar Python. Hebat!</p><button class="btn" id="wA">↻ Main Lagi</button><button class="btn g" id="wM">🏠 Menu Utama</button></div></div>
+
+<div class="ov" id="help"><div class="card"><h2>📖 Petunjuk Permainan</h2><ul>
+<li><b>Gerak:</b> tombol W A S D atau panah. Di HP gunakan joystick di kiri.</li>
+<li><b>Lompat:</b> Spasi, atau tombol LOMPAT di HP. Lompati pagar merah!</li>
+<li><b>Tujuan:</b> kumpulkan 5 koin 🪙 dari gerbang, jalan raya, taman, area rintangan, sampai halaman sekolah.</li>
+<li>Setiap koin membuka 1 soal coding. Jawab benar = +20 poin. Jika salah, baca penjelasan lalu coba lagi.</li>
+<li>Hati-hati mobil di jalan raya! Kotak cokelat tidak bisa dilompati, hindari.</li>
+<li>Tekan Esc atau P untuk pause.</li></ul><button class="btn" id="hC">Mengerti!</button></div></div>
+
+<div class="ov" id="bye"><div class="card"><h2>👋 Terima kasih sudah bermain!</h2><p>Sampai jumpa di petualangan berikutnya.</p><button class="btn" id="yM">🏠 Kembali ke Menu</button></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const QS=[
+{q:"Apa yang dimaksud dengan algoritma?",o:["Urutan langkah untuk menyelesaikan masalah","Nama aplikasi komputer","Jenis perangkat keras","Bahasa manusia"],a:0,e:"Algoritma adalah urutan langkah yang jelas dan terurut untuk menyelesaikan masalah, seperti resep masakan."},
+{q:"Apa fungsi dari variabel dalam pemrograman?",o:["Menghapus program","Menyimpan data","Mematikan komputer","Menggambar objek"],a:1,e:"Variabel adalah wadah bernama untuk menyimpan data, misalnya umur = 12."},
+{q:"Apa fungsi dari perulangan (looping)?",o:["Mengulang perintah beberapa kali","Menghapus data","Menghentikan komputer","Mengubah warna layar"],a:0,e:"Perulangan (for/while) membuat komputer mengulang perintah berkali-kali tanpa menulis kode yang sama terus-menerus."},
+{q:"Apa fungsi dari IF dalam pemrograman?",o:["Menyimpan gambar","Membuat kondisi atau percabangan","Menghapus file","Menjalankan musik"],a:1,e:"IF membuat kondisi: jika syarat terpenuhi, perintah tertentu dijalankan. Ini disebut percabangan."},
+{q:"Bahasa pemrograman Python menggunakan simbol apa untuk memberikan komentar satu baris?",o:["//","<!-- -->","#","**"],a:2,e:"Di Python komentar satu baris diawali tanda #. Simbol // dipakai di JavaScript/C, dan <!-- --> di HTML."}
+];
+
+// ===== Audio =====
+let AC,muted=false,mt,mi=0;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
+function tone(f,d,type='square',v=.08,t0=0){if(muted||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+const sfx={coin(){tone(988,.1,'square',.09);tone(1319,.25,'square',.09,.09)},jump(){tone(330,.15,'sine',.12);tone(520,.1,'sine',.1,.05)},ok(){[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.12,i*.09))},bad(){tone(200,.25,'sawtooth',.08);tone(150,.3,'sawtooth',.08,.15)},hit(){tone(120,.3,'square',.12)},win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.13,i*.14))}};
+const mel=[523,659,784,659,587,698,880,698,523,659,784,1047,988,784,659,587],bass=[131,131,175,175,196,196,131,131];
+function startMusic(){stopMusic();mt=setInterval(()=>{if(muted||!AC)return;tone(mel[mi%16],.22,'triangle',.05);if(mi%2==0)tone(bass[(mi>>1)%8],.4,'sine',.07);mi++},240)}
+function stopMusic(){clearInterval(mt)}
+
+// ===== Scene =====
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd3ff);scene.fog=new THREE.Fog(0x8fd3ff,50,140);
+const camera=new THREE.PerspectiveCamera(60,1,.1,220);
+scene.add(new THREE.HemisphereLight(0xffffff,0x6aa84f,.75));
+const sun=new THREE.DirectionalLight(0xffffff,.7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,near:1,far:100});scene.add(sun,sun.target);
+const M={};const mat=c=>M[c]||(M[c]=new THREE.MeshLambertMaterial({color:c}));
+const cols=[];
+function box(w,h,d,c,x,y,z,o={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=h>.3;m.receiveShadow=true;scene.add(m);if(o.col)cols.push({x,z,hx:w/2,hz:d/2,h:y+h/2});return m}
+function cyl(rt,rb,h,c,x,y,z,s=8){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s),mat(c));m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m}
+function tree(x,z,col){cyl(.3,.4,2.2,0x8b5a2b,x,1.1,z);[[2,2.2,3.4,0x2f9e44],[1.5,2.6,5.2,0x40c057]].forEach(([r,h,y,c])=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,8),mat(c));m.position.set(x,y,z);m.castShadow=true;scene.add(m)});if(col)cols.push({x,z,hx:.7,hz:.7,h:10})}
+function sign(t,w,h,x,y,z,bg,fg){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,512,128);g.fillStyle=fg;g.font='bold '+Math.min(70,Math.floor(700/t.length))+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,66);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(x,y,z);scene.add(m)}
+function hurdle(x,z,hw){box(hw*2,.9,.4,0xff6b6b,x,.45,z,{col:1});box(hw*2,.25,.46,0xffffff,x,.55,z)}
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+
+box(140,.2,200,0x78d65a,0,-.1,-35);
+box(24,.06,14,0xe7dcc2,0,.03,29);
+box(140,.08,10,0x454b57,0,.04,8);
+for(let x=-30;x<=30;x+=6)box(3,.1,.25,0xffffff,x,.06,8);
+for(let z=4;z<=12.5;z+=1.2)box(4,.1,.6,0xffffff,0,.07,z);
+box(3,.06,20,0xcaa56a,0,.03,-8);
+box(50,.06,24,0xe9a15b,0,.03,-32);
+box(60,.06,18,0xe7dcc2,0,.03,-54);
+for(let i=0;i<45;i++){const x=(rnd()-.5)*44,z=[(rnd()*20-18),(rnd()*14+20)][i%2];box(.3,.3,.3,[0xff6b9d,0xffd23f,0xffffff,0xc77dff][i%4],x,.15,z)}
+[[-10,-5],[11,-7],[-15,-12],[15,-14],[-6,-13],[4,-15],[-18,-3],[18,1],[7,-3],[-12,24],[13,26],[-17,32],[17,19]].forEach(([x,z])=>tree(x,z,1));
+for(let z=36;z>-60;z-=7){tree(-29,z);tree(29,z+2)}
+// Sekolah
+box(26,9,10,0xffd166,0,4.5,-66);box(28,1.2,12,0xd64545,0,9.6,-66);box(3,4,.2,0x7b4a2d,0,2,-60.9);
+[-9,-5,5,9].forEach(x=>[3,6.2].forEach(y=>box(2,1.8,.2,0x9fd8ff,x,y,-60.9)));
+sign('SEKOLAH',8,1.6,0,8.2,-60.8,'#d64545','#ffffff');
+cyl(.1,.1,6,0xcccccc,0,12.6,-66);box(2,1.2,.1,0xff4d4d,1.1,14.4,-66);
+// Gerbang
+box(1.2,5,1.2,0x7a5cff,-7,2.5,-47,{col:1});box(1.2,5,1.2,0x7a5cff,7,2.5,-47,{col:1});box(15.4,1.6,1.4,0x7a5cff,0,5.3,-47);
+sign('SELAMAT DATANG',9,1.2,0,5.3,-46.28,'#7a5cff','#ffffff');
+// Rintangan
+hurdle(0,-24,7);hurdle(-5,-34,6);hurdle(5,-40,6);
+[[-8,-28],[7,-30],[0,-36],[-14,-38],[13,-35]].forEach(([x,z])=>box(2,2,2,0xb5835a,x,1,z,{col:1}));
+// Awan & matahari
+const sn=new THREE.Mesh(new THREE.SphereGeometry(6,16,12),new THREE.MeshBasicMaterial({color:0xfff3a0,fog:false}));sn.position.set(-40,55,-120);scene.add(sn);
+for(let i=0;i<8;i++){const g=new THREE.Group();for(let j=0;j<3;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(3+j%2*1.5,10,8),new THREE.MeshBasicMaterial({color:0xffffff,fog:false}));s.position.set(j*3.5,j%2,0);g.add(s)}g.position.set(-60+i*18,32+rnd()*10,-40-rnd()*60);scene.add(g)}
+// Mobil
+function car(c){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(4,1,2),mat(c)),t=new THREE.Mesh(new THREE.BoxGeometry(2,.8,1.8),mat(0xcfe8ff));b.position.y=.8;t.position.set(-.2,1.7,0);g.add(b,t);[[-1.3,.9],[1.3,.9],[-1.3,-.9],[1.3,-.9]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.3,10),mat(0x222222));w.rotation.x=Math.PI/2;w.position.set(x,.4,z);g.add(w)});g.traverse(o=>o.castShadow=true);scene.add(g);return g}
+const cars=[{g:car(0xe63946),x:-20,z:10,d:1,s:7},{g:car(0xffb703),x:15,z:6,d:-1,s:9},{g:car(0x06d6a0),x:30,z:10,d:1,s:7}];
+cars.forEach(c=>{c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.d>0?0:Math.PI});
+// Koin
+const CP=[[6,22],[-5,8],[8,-10],[-4,-31],[0,-54]];
+const coinMat=new THREE.MeshLambertMaterial({color:0xffd23f,emissive:0x996600});
+const coins=CP.map(([x,z])=>{const g=new THREE.Group(),m=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,.16,20),coinMat);m.rotation.x=Math.PI/2;g.add(m);
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,12,12,1,true),new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false}));b.position.y=6;g.add(b);
+ g.position.set(x,1.2,z);scene.add(g);return{g,m,x,z,t:0}});
+// Pemain
+const pl=new THREE.Group(),model=new THREE.Group();pl.add(model);scene.add(pl);const P=pl.position;
+function pbox(w,h,d,c,x,y,z,p=model){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;p.add(m);return m}
+function limb(x,y,w,h,c){const g=new THREE.Group();g.position.set(x,y,0);pbox(w,h,w,c,0,-h/2+.05,0,g);model.add(g);return g}
+pbox(.9,1,.5,0x3a86ff,0,1.35,0);pbox(.7,.8,.3,0xe63946,0,1.35,-.4);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.38,14,12),mat(0xffd2a6));head.position.y=2.15;head.castShadow=true;model.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.42,14,8,0,Math.PI*2,0,Math.PI/2),mat(0x4a2c17));hair.position.set(0,2.2,-.03);model.add(hair);
+[-.14,.14].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),mat(0x111111));e.position.set(x,2.16,.34);model.add(e)});
+const legL=limb(-.22,.9,.3,.9,0x22356b),legR=limb(.22,.9,.3,.9,0x22356b),armL=limb(-.58,1.8,.22,.85,0x3a86ff),armR=limb(.58,1.8,.22,.85,0x3a86ff);
+
+// ===== Game state =====
+let state='menu',score=0,got=0,solved=0,qi=0,vy=0,ph=0,jumpReq=0;
+const R=.5,K={};const pts=[];const pg=new THREE.SphereGeometry(.12,6,6);
+function reset(){score=0;got=0;solved=0;qi=0;vy=0;P.set(0,0,30);model.rotation.y=Math.PI;coins.forEach(c=>{c.t=0;c.g.visible=true});cars.forEach((c,i)=>{c.x=[-20,15,30][i];});pts.forEach(p=>scene.remove(p.m));pts.length=0}
+function collide(p){for(const c of cols){if(p.y>=c.h-.05)continue;const dx=p.x-c.x,dz=p.z-c.z,ox=dx-Math.max(-c.hx,Math.min(c.hx,dx)),oz=dz-Math.max(-c.hz,Math.min(c.hz,dz)),d=Math.hypot(ox,oz);if(d<R){if(d>1e-4){p.x+=ox/d*(R-d);p.z+=oz/d*(R-d)}else p.x+=R}}}
+function burst(x,y,z,cl){for(let i=0;i<26;i++){const m=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:cl[i%cl.length]}));m.position.set(x,y,z);scene.add(m);pts.push({m,v:new THREE.Vector3((Math.random()-.5)*9,Math.random()*8+2,(Math.random()-.5)*9),t:1.2})}}
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>e.style.opacity=0,2400)}
+const ov=n=>$(n).classList.add('on'),off=n=>$(n).classList.remove('on');
+function ui(menu){$('hud').classList.toggle('hide',menu);document.body.classList.toggle('menu',menu)}
+
+function update(dt){
+ let ix=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+jv.x,iz=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0)+jv.y;
+ let l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l;l=1}if(l<.15){ix=iz=l=0}
+ P.x=Math.max(-24,Math.min(24,P.x+ix*7.5*dt));P.z=Math.max(-58,Math.min(34,P.z+iz*7.5*dt));
+ if(jumpReq&&P.y===0){vy=10;sfx.jump()}jumpReq=0;
+ vy-=28*dt;P.y+=vy*dt;if(P.y<=0){P.y=0;vy=0}
+ collide(P);
+ for(const c of cars){c.x+=c.d*c.s*dt;if(c.x>34)c.x=-34;if(c.x<-34)c.x=34;c.g.position.x=c.x;
+  if(Math.abs(P.x-c.x)<2.5&&Math.abs(P.z-c.z)<1.4&&P.y<1.5){P.z=P.z>8?16:0;P.y=0;vy=0;sfx.hit();toast('🚗 Awas mobil! Kamu dikembalikan ke tepi jalan.')}}
+ if(l>0){const a=Math.atan2(ix,iz);let d=a-model.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));model.rotation.y+=d*Math.min(1,dt*14);ph+=dt*13}
+ const s=Math.sin(ph)*.9*l;
+ if(P.y>0){armL.rotation.x=armR.rotation.x=-2.5;legL.rotation.x=.6;legR.rotation.x=-.4;model.position.y=0}
+ else{legL.rotation.x=s;legR.rotation.x=-s;armL.rotation.x=-s;armR.rotation.x=s;model.position.y=Math.abs(Math.sin(ph))*.1*l}
+ for(const c of coins){if(!c.t&&Math.hypot(P.x-c.x,P.z-c.z)<1.4&&P.y<2.2){c.t=1;c.g.visible=false;got++;qi=got-1;burst(c.x,1.2,c.z,[0xffd23f,0xfff3b0,0xff9f1c]);sfx.coin();state='quiz';showQuiz();break}}
+}
+function fx(dt){const t=performance.now()/1000;coins.forEach((c,i)=>{c.g.rotation.y+=dt*3;c.g.position.y=1.2+Math.sin(t*3+i)*.2});
+ for(let i=pts.length-1;i>=0;i--){const p=pts[i];p.v.y-=15*dt;p.m.position.addScaledVector(p.v,dt);p.t-=dt;p.m.scale.setScalar(Math.max(p.t,.01));if(p.t<=0){scene.remove(p.m);p.m.material.dispose();pts.splice(i,1)}}}
+const cp=new THREE.Vector3();
+function cam(dt){sun.position.set(P.x+20,34,P.z+12);sun.target.position.copy(P);
+ if(state==='menu'){const t=performance.now()/4000;camera.position.set(Math.sin(t)*16,7,P.z+Math.cos(t)*16);camera.lookAt(P.x,1.5,P.z);return}
+ cp.set(P.x*.85,P.y*.5+8,P.z+11);camera.position.lerp(cp,Math.min(1,dt*5));camera.lookAt(P.x,1.5+P.y*.3,P.z-3)}
+function hud(){$('sc').textContent=score;$('cn').textContent=got;const z=P.z;
+ $('zn').textContent='📍 '+(z>14?'Gerbang Awal':z>3?'Jalan Raya':z>-18?'Taman':z>-45?'Area Rintangan':'Halaman Sekolah');
+ let m=1e9;coins.forEach(c=>{if(!c.t)m=Math.min(m,Math.hypot(P.x-c.x,P.z-c.z))});
+ $('ht').textContent=m<1e9?'🧭 Koin terdekat: '+Math.round(m)+' m':'✅ Semua koin terkumpul';}
+
+// ===== Kuis =====
+function showQuiz(){const q=QS[qi];$('qn').textContent='🪙 Koin '+got+' dari 5';$('qt').textContent=q.q;const b=$('qo');b.innerHTML='';$('qf').className='';$('qf').textContent='';$('qx').classList.add('hide');
+ q.o.forEach((t,i)=>{const e=document.createElement('button');e.className='opt';e.textContent='ABCD'[i]+'. '+t;e.onclick=()=>answer(i,e);b.appendChild(e)});ov('quiz')}
+function answer(i,b){const q=QS[qi],f=$('qf');
+ if(i===q.a){score+=20;solved++;b.classList.add('ok');document.querySelectorAll('.opt').forEach(o=>o.disabled=true);f.className='ok';f.textContent='✅ Benar! +20 poin. '+q.e;sfx.ok();$('qx').textContent=solved>=5?'Selesai 🎉':'Lanjut ▶';$('qx').classList.remove('hide')}
+ else{b.classList.add('bad');b.disabled=true;f.className='bad';f.textContent='❌ Belum tepat. Penjelasan: '+q.e+' Coba lagi ya!';sfx.bad()}}
+$('qx').onclick=()=>{off('quiz');if(solved>=5)win();else{state='play';toast('Lanjut cari koin berikutnya!')}};
+function win(){state='win';stopMusic();$('ws').textContent=score;ov('win');sfx.win();for(let i=0;i<4;i++)setTimeout(()=>burst(P.x+(i-1.5)*2,3,P.z,[0xff4d6d,0xffd23f,0x4cc9f0,0x80ed99,0xc77dff]),i*250)}
+
+// ===== Kontrol UI =====
+function start(){ac();reset();state='play';['menu','pause','win','bye','quiz'].forEach(off);ui(false);startMusic();toast('Kumpulkan 5 koin 🪙 dan jawab soalnya!')}
+function pause(){if(state!=='play')return;state='pause';stopMusic();ov('pause')}
+function resume(){if(state!=='pause')return;off('pause');state='play';startMusic()}
+function togglePause(){state==='play'?pause():state==='pause'&&resume()}
+function exitGame(){state='menu';stopMusic();['pause','quiz','win'].forEach(off);ui(true);ov('bye')}
+function toMenu(){state='menu';reset();['bye','pause','win'].forEach(off);ui(true);ov('menu')}
+$('bS').onclick=start;$('bH').onclick=()=>ov('help');$('hC').onclick=()=>off('help');$('bE').onclick=exitGame;
+$('bP').onclick=pause;$('bR').onclick=start;$('bX').onclick=exitGame;$('pR').onclick=resume;$('pRe').onclick=start;$('pH').onclick=()=>ov('help');$('pE').onclick=exitGame;
+$('wA').onclick=start;$('wM').onclick=toMenu;$('yM').onclick=toMenu;
+$('bM').onclick=()=>{ac();muted=!muted;$('bM').textContent=muted?'🔇':'🔊'};
+addEventListener('keydown',e=>{K[e.code]=1;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(e.code==='Space'&&state==='play')jumpReq=1;if(e.code==='Escape'||e.code==='KeyP')togglePause()});
+addEventListener('keyup',e=>K[e.code]=0);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+if('ontouchstart' in window||navigator.maxTouchPoints>0)document.body.classList.add('touch');
+document.body.classList.add('menu');
+const joy=$('joy'),knob=$('knob'),jv={x:0,y:0};let jid=null;
+function jm(e){const r=joy.getBoundingClientRect(),m=r.width/2;let dx=e.clientX-(r.left+m),dy=e.clientY-(r.top+m);const l=Math.hypot(dx,dy);if(l>m){dx*=m/l;dy*=m/l}jv.x=dx/m;jv.y=dy/m;knob.style.transform='translate('+dx+'px,'+dy+'px)'}
+joy.onpointerdown=e=>{jid=e.pointerId;joy.setPointerCapture(jid);jm(e)};joy.onpointermove=e=>{if(e.pointerId===jid)jm(e)};
+joy.onpointerup=joy.onpointercancel=()=>{jid=null;jv.x=jv.y=0;knob.style.transform=''};
+$('jbtn').onpointerdown=e=>{e.preventDefault();if(state==='play')jumpReq=1};
+
+function rs(){const a=$('app'),w=a.clientWidth,h=a.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?78:60;camera.updateProjectionMatrix()}
+addEventListener('resize',rs);rs();
+reset();
+let last=performance.now();
+(function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(state==='play')update(dt);else jumpReq=0;
+ fx(dt);cam(dt);if(state!=='menu')hud();renderer.render(scene,camera)})(last);
+</script>
+</body>
+</html>
